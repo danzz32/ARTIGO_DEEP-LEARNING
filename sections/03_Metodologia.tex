@@ -1,18 +1,83 @@
 \section{Metodologia}\label{sec:metodologia}
-    \subsection{Conjunto de dados}\label{subsec:3.1}
-    Usamos o HumAID \cite{alam2021humaid} na versão publicada no Hugging Face (\texttt{Firoj/HumAID}), lida diretamente dos arquivos \textit{parquet}. A versão contém 53.531 tweets de treino, 7.793 de validação e 15.160 de teste, com os campos \texttt{tweet\_text} e \texttt{class\_label}, em 10 classes. A documentação do repositório cita 11 categorias, mas \textit{Don't know or can't judge} não aparece nos dados e também é omitida nas tabelas do artigo original; tratamos isso como indício, e não como confirmação, de que a classe foi excluída da modelagem. As classes são desbalanceadas: a maior (\texttt{rescue\_volunteering\_or\_donation\_effort}) tem 27,8\% do treino e a menor (\texttt{missing\_or\_found\_people}), 0,5\%. Os tweets têm em média 22 palavras (máximo de 96), e 14,2\% do treino são retweets. Apenas 4 dos 7.793 tweets de validação e nenhum dos 15.160 de teste são idênticos a algum tweet de treino. Os metadados de licença do repositório são inconsistentes (cc-by-nc-sa-4.0 e cc-by-nc-4.0); o uso aqui é acadêmico e não comercial. \todo{Data de acesso ao conjunto.}
 
-    \subsection{Baseline clássico}\label{subsec:3.2}
-    TF-IDF com unigramas e bigramas (\texttt{min\_df}=2, \texttt{sublinear\_tf}) e regressão logística com pesos balanceados por classe.
+\subsection{Delineamento}\label{subsec:3.1}
+O estudo é experimental e comparativo. Três configurações são avaliadas nos mesmos \textit{splits} e com a mesma métrica principal: (i) um baseline clássico (TF-IDF com regressão logística), (ii) o ajuste fino padrão do DistilBERT e (iii) o DistilBERT com adaptação ao domínio por pré-treino adicional. A pergunta QP1 compara (i) e (ii); a QP2 compara (ii) e (iii); e a QP3 examina os resultados por classe.
 
-    \subsection{Ajuste fino padrão}\label{subsec:3.3}
-    Ajuste fino do DistilBERT (\texttt{distil\_bert\_base\_en\_uncased}) com KerasHub: sequência de 128 tokens, lote de 32, 3 épocas, taxa de aprendizado de $3\times10^{-5}$ com decaimento polinomial, AdamW com \textit{weight decay} de 0,01 \cite{loshchilov2019decoupled}, precisão mista e parada antecipada na perda de validação. \todo{Confirmar os valores com o notebook final.}
+A Figura~\ref{fig:pipeline} resume o fluxo.
 
-    \subsection{Adaptação ao domínio (melhoria proposta)}\label{subsec:3.4}
-    Antes do ajuste fino, o DistilBERT é treinado com mascaramento de tokens sobre os tweets de treino, sem rótulos e sem usar validação nem teste \cite{gururangan2020dont}. \todo{Descrever: número de épocas, taxa de máscara, taxa de aprendizado e tempo de treino (notebook 03).} O ajuste fino subsequente usa a mesma configuração do ajuste padrão, de modo que a única diferença seja a inicialização.
+\begin{figure}[ht]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 7mm, font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, text width=24mm, fill=gray!8},
+  ft/.style={box, fill=blue!10},
+  ev/.style={box, fill=green!12},
+  arr/.style={-{Latex[length=2mm]}, thick}]
+  \node[box] (data) {HumAID\\(Hugging Face)\\10 classes};
+  \node[box, right=of data] (split) {\textit{Splits} fixos\\treino / val. / teste};
+  \node[box, right=of split] (chk) {Verificação de\\vazamento\\(duplicatas)};
+  \node[box, below=of data] (tfidf) {Baseline:\\TF-IDF + RL};
+  \node[ft, below=of split] (std) {Ajuste fino\\padrão\\(DistilBERT)};
+  \node[box, below=of chk, fill=orange!15] (mlm) {Pré-treino MLM\\nos tweets\\de treino};
+  \node[ev, below=of tfidf] (met) {F1 macro e\\ponderado,\\por classe};
+  \node[ev, below=of std] (pred) {Predições do\\teste\\(3 sementes)};
+  \node[ft, below=of mlm] (tapt) {Ajuste fino com\\adaptação ao\\domínio (TAPT)};
+  \node[ev, below=of pred] (boot) {\textit{Bootstrap}\\pareado\\(IC 95\%)};
+  \draw[arr] (data)--(split); \draw[arr] (split)--(chk);
+  \draw[arr] (split)--(std); \draw[arr] (chk)--(mlm); \draw[arr] (mlm)--(tapt);
+  \draw[arr] (split.south west)--(tfidf.north east);
+  \draw[arr] (std)--(pred); \draw[arr] (tapt)--(pred);
+  \draw[arr] (tfidf)--(met); \draw[arr] (pred)--(met); \draw[arr] (pred)--(boot);
+\end{tikzpicture}}
+\caption{Pipeline do estudo: dados, três configurações comparadas e avaliação. Azul: modelos \textit{transformer}; verde: avaliação.}
+\label{fig:pipeline}
+\end{figure}
 
-    \subsection{Protocolo de avaliação}\label{subsec:3.5}
-    A métrica principal é o F1 macro; reportamos também o F1 ponderado, para comparação com \cite{alam2021humaid}. Cada configuração é executada com \todo{n} sementes, e reportamos média e desvio. A comparação principal usa teste pareado por \textit{bootstrap} sobre o conjunto de teste. \todo{Descrever número de reamostragens e nível de significância.}
+\subsection{Conjunto de dados}\label{subsec:3.2}
+Usamos o HumAID \cite{alam2021humaid} na versão do Hugging Face (\texttt{Firoj/HumAID}), lida diretamente dos arquivos \textit{parquet}. A escolha se deve ao rótulo por consenso de anotadores humanos, aos \textit{splits} fixos (os autores reportam divisão 70/10/20 por evento) e à remoção de quase-duplicatas feita pelos próprios autores. A versão contém 53.531 tweets de treino, 7.793 de validação e 15.160 de teste, com os campos \texttt{tweet\_text} e \texttt{class\_label}, em 10 classes. A documentação cita 11 categorias, mas \textit{Don't know or can't judge} não aparece nos dados e também é omitida nas tabelas do artigo original; tratamos isso como indício, e não como confirmação, de que a classe foi excluída da modelagem. O desbalanceamento é forte: a maior classe tem 27,8\% do treino e a menor, 0,5\% (72 exemplos de teste, Tabela~\ref{tbl:classes}), o que torna o F1 dessa classe ruidoso. Os tweets têm em média 22 palavras (máximo de 96), e 14,2\% do treino são retweets. Apenas 4 dos 7.793 tweets de validação e nenhum dos 15.160 de teste são idênticos a algum tweet de treino. Os metadados de licença do repositório são inconsistentes (cc-by-nc-sa-4.0 e cc-by-nc-4.0); o uso aqui é acadêmico e não comercial. \todo{Data de acesso ao conjunto.}
 
-    \subsection{Ambiente}\label{subsec:3.6}
-    Treinamento em GPU NVIDIA Tesla T4 (15~GB) no Google Colab, com Python 3.13, Keras 3.16.0 e KerasHub 0.34.1. \todo{Registrar o \textit{backend} (TensorFlow ou JAX) e as versões finais.}
+\begin{table}[ht]
+    \centering
+    \caption{Suporte de cada classe no conjunto de teste (15.160 tweets).}
+    \label{tbl:classes}
+    \small
+    \begin{tabular}{lr}
+        \toprule
+        Classe & Teste \\
+        \midrule
+        \texttt{rescue\_volunteering\_or\_donation\_effort} & 4.219 \\
+        \texttt{other\_relevant\_information} & 2.407 \\
+        \texttt{sympathy\_and\_support} & 1.772 \\
+        \texttt{infrastructure\_and\_utility\_damage} & 1.617 \\
+        \texttt{injured\_or\_dead\_people} & 1.447 \\
+        \texttt{not\_humanitarian} & 1.245 \\
+        \texttt{caution\_and\_advice} & 1.070 \\
+        \texttt{displaced\_people\_and\_evacuations} & 790 \\
+        \texttt{requests\_or\_urgent\_needs} & 521 \\
+        \texttt{missing\_or\_found\_people} & 72 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\todo{Acrescentar a coluna de treino (contagem e \%) a partir da saída do notebook 01; no momento só se conhecem 27,8\% (maior classe) e 0,5\% (menor).}
+
+\subsection{Pré-processamento e representação}\label{subsec:3.3}
+O texto não passa por regras de limpeza próprias, para que a comparação não dependa delas \todo{confirmar no notebook 01: o TF-IDF padrão converte para minúsculas}. Para o \textit{transformer}, o texto é segmentado pelo \textit{tokenizer} do próprio modelo (WordPiece, sem distinção de maiúsculas) e truncado a 128 tokens. Como a média é de 22 palavras por tweet e o máximo, 96, esperamos pouco truncamento. \todo{Medir a fração de tweets truncados.}
+
+\subsection{Baseline clássico}\label{subsec:3.4}
+TF-IDF com unigramas e bigramas (\texttt{min\_df}=2, \texttt{sublinear\_tf}) e regressão logística com pesos balanceados por classe. O baseline serve de piso de comparação e responde se o custo de um \textit{transformer} se justifica.
+
+\subsection{Ajuste fino padrão}\label{subsec:3.5}
+Ajustamos o DistilBERT (\texttt{distil\_bert\_base\_en\_uncased}) com o KerasHub, escolhido por ser um modelo pequeno e rápido \cite{sanh2019distilbert} compatível com uma GPU gratuita. Os hiperparâmetros são sequência de 128 tokens, lote de 32, 3 épocas, taxa de aprendizado de $3\times10^{-5}$ com decaimento polinomial, AdamW com \textit{weight decay} de 0,01 \cite{loshchilov2019decoupled}, precisão mista e parada antecipada na perda de validação. Os valores foram fixados pelo orçamento de computação, sem busca de hiperparâmetros, o que é uma limitação (Subseção~\ref{subsec:3.9}). \todo{Confirmar os valores com o notebook final.}
+
+\subsection{Adaptação ao domínio (melhoria proposta)}\label{subsec:3.6}
+Antes do ajuste fino, o DistilBERT é treinado com mascaramento de tokens sobre os tweets de treino, sem rótulos e sem usar validação nem teste \cite{gururangan2020dont}. É um pré-treino continuado, e não do zero, o que mantém o custo muito abaixo do de modelos de crise pré-treinados em larga escala \cite{lamsal2023crisistransformers}. O ajuste fino seguinte usa exatamente a configuração da Subseção~\ref{subsec:3.5}, de modo que a única diferença entre (ii) e (iii) seja a inicialização do \textit{backbone}. \todo{Descrever número de épocas, taxa de aprendizado, taxa de máscara e tempo de treino (notebook 03).}
+
+\subsection{Protocolo de avaliação}\label{subsec:3.7}
+A métrica principal é o F1 macro, que dá o mesmo peso a cada classe e, por isso, não é dominado pelas classes grandes em um conjunto desbalanceado como este. Reportamos também o F1 ponderado, usado no artigo original \cite{alam2021humaid}, para comparação, com a ressalva de que os protocolos diferem. Como o ajuste fino de modelos pré-treinados varia com a semente aleatória \cite{dodge2020finetuning}, e um único valor é insuficiente para comparar sistemas não determinísticos \cite{reimers2017reporting}, cada configuração é executada com três sementes (42, 43 e 44) e reportamos média e desvio. \todo{Confirmar o número final de sementes.} A comparação principal usa teste pareado por \textit{bootstrap} sobre o conjunto de teste, com número fixo de reamostragens \todo{confirmar no notebook 04} e intervalo de confiança de 95\% por percentis; esse tipo de teste é discutido por Berg-Kirkpatrick et al. \cite{bergkirkpatrick2012significance}, que observam, entre outros pontos, que dobrar o tamanho do teste não dispensa o teste de significância. O conjunto de teste é usado só para a avaliação final, e a validação, para a parada antecipada.
+
+\subsection{Ambiente e reprodutibilidade}\label{subsec:3.8}
+Treinamento em GPU NVIDIA Tesla T4 (15~GB) no Google Colab, com Python 3.13, Keras 3.16.0 e KerasHub 0.34.1. Cada execução grava as predições e as métricas, e as tabelas do artigo são geradas a partir desses arquivos. \todo{Registrar o \textit{backend} (TensorFlow ou JAX), o endereço do repositório de código e as versões finais.}
+
+\subsection{Ameaças à validade}\label{subsec:3.9}
+(i) Os dados são tweets de desastres em inglês, e não mensagens de um serviço de atendimento; os resultados não se transferem automaticamente para aquele contexto. (ii) As classes descrevem o tipo de informação humanitária, e não a gravidade da ocorrência. (iii) Há três sementes por configuração, o que limita a potência dos testes. (iv) Não houve busca de hiperparâmetros. (v) A versão do Hugging Face não identifica o evento de cada tweet, então não é possível avaliar a generalização entre eventos. (vi) Os rótulos de classes vagas, como \texttt{other\_relevant\_information}, podem ser ambíguos.
