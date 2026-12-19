@@ -1,1 +1,18 @@
 \section{Metodologia}\label{sec:metodologia}
+    \subsection{Conjunto de dados}\label{subsec:3.1}
+    Usamos o HumAID \cite{alam2021humaid} na versão publicada no Hugging Face (\texttt{Firoj/HumAID}), lida diretamente dos arquivos \textit{parquet}. A versão contém 53.531 tweets de treino, 7.793 de validação e 15.160 de teste, com os campos \texttt{tweet\_text} e \texttt{class\_label}, em 10 classes. A documentação do repositório cita 11 categorias, mas \textit{Don't know or can't judge} não aparece nos dados e também é omitida nas tabelas do artigo original; tratamos isso como indício, e não como confirmação, de que a classe foi excluída da modelagem. As classes são desbalanceadas: a maior (\texttt{rescue\_volunteering\_or\_donation\_effort}) tem 27,8\% do treino e a menor (\texttt{missing\_or\_found\_people}), 0,5\%. Os tweets têm em média 22 palavras (máximo de 96), e 14,2\% do treino são retweets. Apenas 4 dos 7.793 tweets de validação e nenhum dos 15.160 de teste são idênticos a algum tweet de treino. Os metadados de licença do repositório são inconsistentes (cc-by-nc-sa-4.0 e cc-by-nc-4.0); o uso aqui é acadêmico e não comercial. \todo{Data de acesso ao conjunto.}
+
+    \subsection{Baseline clássico}\label{subsec:3.2}
+    TF-IDF com unigramas e bigramas (\texttt{min\_df}=2, \texttt{sublinear\_tf}) e regressão logística com pesos balanceados por classe.
+
+    \subsection{Ajuste fino padrão}\label{subsec:3.3}
+    Ajuste fino do DistilBERT (\texttt{distil\_bert\_base\_en\_uncased}) com KerasHub: sequência de 128 tokens, lote de 32, 3 épocas, taxa de aprendizado de $3\times10^{-5}$ com decaimento polinomial, AdamW com \textit{weight decay} de 0,01 \cite{loshchilov2019decoupled}, precisão mista e parada antecipada na perda de validação. \todo{Confirmar os valores com o notebook final.}
+
+    \subsection{Adaptação ao domínio (melhoria proposta)}\label{subsec:3.4}
+    Antes do ajuste fino, o DistilBERT é treinado com mascaramento de tokens sobre os tweets de treino, sem rótulos e sem usar validação nem teste \cite{gururangan2020dont}. \todo{Descrever: número de épocas, taxa de máscara, taxa de aprendizado e tempo de treino (notebook 03).} O ajuste fino subsequente usa a mesma configuração do ajuste padrão, de modo que a única diferença seja a inicialização.
+
+    \subsection{Protocolo de avaliação}\label{subsec:3.5}
+    A métrica principal é o F1 macro; reportamos também o F1 ponderado, para comparação com \cite{alam2021humaid}. Cada configuração é executada com \todo{n} sementes, e reportamos média e desvio. A comparação principal usa teste pareado por \textit{bootstrap} sobre o conjunto de teste. \todo{Descrever número de reamostragens e nível de significância.}
+
+    \subsection{Ambiente}\label{subsec:3.6}
+    Treinamento em GPU NVIDIA Tesla T4 (15~GB) no Google Colab, com Python 3.13, Keras 3.16.0 e KerasHub 0.34.1. \todo{Registrar o \textit{backend} (TensorFlow ou JAX) e as versões finais.}

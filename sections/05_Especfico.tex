@@ -1,1 +1,26 @@
-\section{Tópico Específico do artigo}\label{sec:extra}
+\section{Análise de Erros por Classe}\label{sec:extra}
+    % Números PRELIMINARES (semente 42), a refazer com a média das sementes.
+    \begin{table}[ht]
+        \centering
+        \caption{F1 por classe no teste (preliminar, uma execução por modelo).}
+        \label{tbl:por-classe}
+        \small
+        \begin{tabular}{lrcc}
+            \toprule
+            Classe & Suporte & TF-IDF & DistilBERT \\
+            \midrule
+            \texttt{caution\_and\_advice} & 1070 & 0,67 & 0,70 \\
+            \texttt{displaced\_people\_and\_evacuations} & 790 & 0,87 & 0,89 \\
+            \texttt{infrastructure\_and\_utility\_damage} & 1617 & 0,80 & 0,81 \\
+            \texttt{injured\_or\_dead\_people} & 1447 & 0,89 & 0,93 \\
+            \texttt{missing\_or\_found\_people} & 72 & 0,67 & 0,77 \\
+            \texttt{not\_humanitarian} & 1245 & 0,57 & 0,58 \\
+            \texttt{other\_relevant\_information} & 2407 & 0,52 & 0,52 \\
+            \texttt{requests\_or\_urgent\_needs} & 521 & 0,54 & 0,61 \\
+            \texttt{rescue\_volunteering\_or\_donation\_effort} & 4219 & 0,82 & 0,87 \\
+            \texttt{sympathy\_and\_support} & 1772 & 0,79 & 0,83 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \todo{Análise com as palavras do autor: os ganhos se concentram em \texttt{requests\_or\_urgent\_needs}, \texttt{missing\_or\_found\_people}, \texttt{injured\_or\_dead\_people} e \texttt{caution\_and\_advice}; \texttt{other\_relevant\_information} e \texttt{not\_humanitarian} quase não mudam. Hipótese a testar (não afirmar sem evidência): classes semanticamente vagas ou com rótulos ambíguos. \texttt{missing\_or\_found\_people} tem só 72 exemplos no teste, então seu F1 varia muito entre sementes. Incluir exemplos de erros reais.}

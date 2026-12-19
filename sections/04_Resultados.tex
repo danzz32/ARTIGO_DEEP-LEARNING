@@ -1,1 +1,21 @@
 \section{Resultados, Discussão e Limitações}\label{sec:resultados}
+    % ATENÇÃO: números PRELIMINARES (baseline e DistilBERT padrão com UMA semente, 42).
+    % Substituir pela tabela final do notebook 04 (média e desvio de 3 sementes, TAPT incluído).
+    \todo{Tabela principal final: média $\pm$ desvio, F1 macro e ponderado, TF-IDF, ajuste fino padrão e TAPT.}
+
+    \begin{table}[ht]
+        \centering
+        \caption{Resultados preliminares no conjunto de teste (uma execução por modelo; ainda sem desvio entre sementes).}
+        \label{tbl:principal}
+        \begin{tabular}{lccc}
+            \toprule
+            Modelo & F1 macro & F1 ponderado & Acurácia \\
+            \midrule
+            TF-IDF + regressão logística & 0,714 & 0,74 & 0,73 \\
+            DistilBERT, ajuste fino padrão (semente 42) & 0,751 & 0,77 & 0,77 \\
+            DistilBERT com adaptação ao domínio & \todo{} & \todo{} & \todo{} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \todo{Comparar com os resultados do artigo original (F1 ponderado) com cautela: protocolos e sementes diferem. Discussão: o que o ganho significa na prática; limitações (uma só fonte de dados, inglês, sem avaliação entre eventos, poucas sementes, rótulos ambíguos).}

@@ -1,18 +1,26 @@
+% Estrutura base: clone de danzz32/ARTIGO_DEEP-LEARNING (classe ifmaartigo).
+% ATENÇÃO: esta classe NÃO é o formato SBC exigido pela disciplina (10-12 páginas SBC).
+% O conteúdo está em sections/ e não depende da classe: para migrar para SBC basta trocar
+% o preâmbulo (classe, autores, bibliografia). Confirmar com o professor qual formato vale.
 \documentclass{ifmaartigo}
+\usepackage{booktabs}
 
 \addbibresource{referencias.bib}
 \graphicspath{{assets/}}
+\newcommand{\todo}[1]{\textbf{[PENDENTE: #1]}}
 
-\title{Seu título de artigo aqui}
-\author{Fulano da silva}
-\instituicao{Instituto Federal de Ciência e Tecnologia do Maranhão (IFMA)}
+% Título provisório; rever quando os resultados estiverem fechados.
+\title{Adaptação ao domínio de um transformer para classificação de mensagens de emergência: um estudo com o HumAID}
+% Ordem exigida: aluno, professor da disciplina, orientador.
+\author{Danilo Santos Monteiro \\ \todo{nome do professor da disciplina} \\ \todo{nome do orientador}}
+\instituicao{Programa de Pós-Graduação em Computação Aplicada (PPGCA) \\ Instituto Federal de Ciência e Tecnologia do Maranhão (IFMA)}
 \departamento{Departamento de Computação (DComp)}
 
-% Campos mantidos como TODO porque o PDF original indica preenchimento ao término do artigo.
-\abstracttext{Write after the end of article.}
-\keywords{word 1; word 2}
-\resumo{Escrever após o término do artigo.}
-\palavraschave{inovação; palavra 2}
+% Campos escritos por último, com os números finais.
+\abstracttext{\todo{abstract em inglês, com o resultado principal}}
+\keywords{Text classification; Transformers; Domain adaptation; Crisis informatics}
+\resumo{\todo{resumo em português, com o resultado principal}}
+\palavraschave{classificação de textos; transformers; adaptação ao domínio; informática de crises}
 
 \begin{document}
 
@@ -24,6 +32,7 @@
 \input{sections/04_Resultados}
 \input{sections/05_Especfico}
 \input{sections/06_Conclusao}
+\input{sections/07_IAG}
 
 \printbibliography[title={Referências}]
 

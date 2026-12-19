@@ -1,16 +1,9 @@
-\section{Referencial Teórico}\label{sec:referencial}
-    Exemplo de imagem:
-        
-        \begin{figure}[H]
-            \centering
-            \setlength{\fboxrule}{0.75pt}
-            \setlength{\fboxsep}{0pt}
-            \fcolorbox{gray}{white}{%
-                \includegraphics[width=0.7\textwidth]{assets/sample-graph.png}
-            }
-            \caption{Exemplo de gráfico}
-            \label{fig:label-image}
-            
-            \vspace{0.2cm}
-            \small Fonte: \cite{WIKI2026}
-        \end{figure}
+\section{Referencial Teórico e Trabalhos Relacionados}\label{sec:referencial}
+    \subsection{Classificação de textos em crises}\label{subsec:2.1}
+    O HumAID reúne tweets de 19 desastres entre 2016 e 2019, rotulados por humanos em categorias humanitárias, e foi publicado com resultados de referência para modelos clássicos e para \textit{transformers} \cite{alam2021humaid}. Esses resultados são reportados com F1 ponderado, e o artigo não apresenta experimentos entre eventos. \todo{Acrescentar outros conjuntos e trabalhos de informática de crises, só os que forem lidos.}
+
+    \subsection{Transformers e ajuste fino}\label{subsec:2.2}
+    \todo{Arquitetura \textit{transformer} \cite{vaswani2017attention}; BERT \cite{devlin2019bert}; DistilBERT como versão destilada, menor e mais rápida \cite{sanh2019distilbert}. Escrever com as palavras do autor.}
+
+    \subsection{Adaptação ao domínio e à tarefa}\label{subsec:2.3}
+    \todo{Pré-treinamento adicional no domínio (DAPT) e na tarefa (TAPT) \cite{gururangan2020dont}: o que propõem e quando ajuda. Ler o artigo antes de resumir.}
