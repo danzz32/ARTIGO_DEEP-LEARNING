@@ -1,0 +1,30 @@
+\documentclass{ifmaartigo}
+
+\addbibresource{referencias.bib}
+\graphicspath{{assets/}}
+
+\title{Seu título de artigo aqui}
+\author{Fulano da silva}
+\instituicao{Instituto Federal de Ciência e Tecnologia do Maranhão (IFMA)}
+\departamento{Departamento de Computação (DComp)}
+
+% Campos mantidos como TODO porque o PDF original indica preenchimento ao término do artigo.
+\abstracttext{Write after the end of article.}
+\keywords{word 1; word 2}
+\resumo{Escrever após o término do artigo.}
+\palavraschave{inovação; palavra 2}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/01_Introducao}
+\input{sections/02_Referencial}
+\input{sections/03_Metodologia}
+\input{sections/04_Resultados}
+\input{sections/05_Especfico}
+\input{sections/06_Conclusao}
+
+\printbibliography[title={Referências}]
+
+\end{document}
