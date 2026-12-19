@@ -26,11 +26,11 @@
 \maketitle
 
 \begin{abstract}
-  \todo{abstract em inglês, até 10 linhas, com o resultado principal; escrever por último}
+  We compare a TF-IDF baseline, standard fine-tuning of DistilBERT and domain adaptation through continued masked-language-model pretraining on the training tweets, for humanitarian classification of disaster tweets (HumAID, 10 classes). Fine-tuning improves macro-F1 over the baseline by about 0.037 (0.751 versus 0.714), with bootstrap confidence intervals excluding zero in all three seeds. The extra pretraining brings no gain (0.750 $\pm$ 0.008 versus 0.751 $\pm$ 0.0004), and its per-seed differences have inconsistent signs, one of them driven by early stopping. We discuss the limits of using English tweets as a proxy for emergency-service messages.
 \end{abstract}
 
 \begin{resumo}
-  \todo{resumo em português, até 10 linhas, com o resultado principal; escrever por último}
+  Comparamos um baseline TF-IDF, o ajuste fino padrão do DistilBERT e uma adaptação ao domínio por pré-treino adicional com mascaramento de tokens sobre os tweets de treino, na classificação humanitária de tweets de desastres (HumAID, 10 classes). O ajuste fino melhora o F1 macro sobre o baseline em cerca de 0,037 (0,751 contra 0,714), com intervalos de confiança por \textit{bootstrap} que excluem zero nas três sementes. O pré-treino adicional não traz ganho (0,750 $\pm$ 0,008 contra 0,751 $\pm$ 0,0004), e as diferenças por semente têm sinais inconsistentes, uma delas determinada pela parada antecipada. Discutimos os limites de usar tweets em inglês como substituto de mensagens de serviços de atendimento.
 \end{resumo}
 
 \input{sections/01_Introducao}
