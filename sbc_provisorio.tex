@@ -1,0 +1,12 @@
+% Layout PROVISÓRIO, usado só quando sbc-template.sty não está na pasta.
+% Não serve para contar páginas. Apague este arquivo quando o estilo SBC estiver instalado.
+\makeatletter
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\providecommand{\inst}[1]{\textsuperscript{#1}}
+\providecommand{\nextinstitute}{\\[0.4em]}
+\providecommand{\email}[1]{\texttt{#1}}
+\def\address#1{\gdef\sbc@addr{#1}}
+\renewcommand{\maketitle}{\begin{center}{\Large\bfseries\@title\par}\vspace{1em}%
+  \@author\par\vspace{0.5em}\sbc@addr\end{center}}
+\newenvironment{resumo}{\begin{quote}\noindent\textbf{Resumo. }}{\end{quote}}
+\makeatother

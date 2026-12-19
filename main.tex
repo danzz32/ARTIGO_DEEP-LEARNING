@@ -1,30 +1,38 @@
-% Estrutura base: clone de danzz32/ARTIGO_DEEP-LEARNING (classe ifmaartigo).
-% ATENÇÃO: esta classe NÃO é o formato SBC exigido pela disciplina (10-12 páginas SBC).
-% O conteúdo está em sections/ e não depende da classe: para migrar para SBC basta trocar
-% o preâmbulo (classe, autores, bibliografia). Confirmar com o professor qual formato vale.
-\documentclass{ifmaartigo}
-\usepackage{booktabs}
-
-\addbibresource{referencias.bib}
+% Formato SBC (escolhido pelo autor em 2026-12-19). A classe anterior (ifmaartigo) não é mais usada.
+% PENDENTE: copiar para esta pasta os arquivos oficiais do modelo SBC: sbc-template.sty e sbc.bst
+% (site da SBC / Overleaf). Sem eles o documento usa um layout PROVISÓRIO (sbc_provisorio.tex), que
+% NÃO vale para contar páginas (limite: 10 a 12 páginas SBC).
+% Compilar: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url,booktabs}
+\IfFileExists{sbc-template.sty}{\usepackage{sbc-template}}{\input{sbc_provisorio}}
+\sloppy
 \graphicspath{{assets/}}
 \newcommand{\todo}[1]{\textbf{[PENDENTE: #1]}}
 
 % Título provisório; rever quando os resultados estiverem fechados.
 \title{Adaptação ao domínio de um transformer para classificação de mensagens de emergência: um estudo com o HumAID}
-% Ordem exigida: aluno, professor da disciplina, orientador.
-\author{Danilo Santos Monteiro, Omar Andres Carmona Cortes}
-\instituicao{Programa de Pós-Graduação em Computação Aplicada (PPGCA) \\ Instituto Federal de Ciência e Tecnologia do Maranhão (IFMA)}
-\departamento{Departamento de Computação (DComp)}
 
-% Campos escritos por último, com os números finais.
-\abstracttext{\todo{abstract em inglês, com o resultado principal}}
-\keywords{Text classification; Transformers; Domain adaptation; Crisis informatics}
-\resumo{\todo{resumo em português, com o resultado principal}}
-\palavraschave{classificação de textos; transformers; adaptação ao domínio; informática de crises}
+% Ordem exigida: aluno, professor da disciplina, orientador.
+\author{Danilo Santos Monteiro\inst{1}, Omar Andres Carmona Cortes\inst{1}, \todo{orientador, se for outra pessoa}\inst{1}}
+\address{Programa de Pós-Graduação em Computação Aplicada (PPGCA) --
+  Instituto Federal de Ciência e Tecnologia do Maranhão (IFMA)\\
+  São Luís -- MA -- Brasil\\
+  \email{\todo{e-mails}}}
 
 \begin{document}
-
 \maketitle
+
+\begin{abstract}
+  \todo{abstract em inglês, até 10 linhas, com o resultado principal; escrever por último}
+\end{abstract}
+
+\begin{resumo}
+  \todo{resumo em português, até 10 linhas, com o resultado principal; escrever por último}
+\end{resumo}
 
 \input{sections/01_Introducao}
 \input{sections/02_Referencial}
@@ -34,6 +42,7 @@
 \input{sections/06_Conclusao}
 \input{sections/07_IAG}
 
-\printbibliography[title={Referências}]
+\IfFileExists{sbc.bst}{\bibliographystyle{sbc}}{\bibliographystyle{plain}}
+\bibliography{referencias}
 
 \end{document}
