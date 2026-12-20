@@ -1,52 +1,22 @@
 \section{Análise de Erros por Classe}\label{sec:extra}
-A Tabela~\ref{tbl:por-classe} traz o F1 de cada classe, em média das sementes para os \textit{transformers}.
-
-\begin{table}[ht]
-    \centering
-    \caption{F1 por classe no teste (média das sementes; TF-IDF com uma execução).}
-    \label{tbl:por-classe}
-    \small
-    \begin{tabular}{lrccc}
-        \toprule
-        Classe & Teste & TF-IDF & Padrão & TAPT \\
-        \midrule
-        \texttt{caution\_and\_advice} & 1070 & 0,667 & 0,694 & 0,694 \\
-        \texttt{displaced\_people\_and\_evacuations} & 790 & 0,866 & 0,892 & 0,889 \\
-        \texttt{infrastructure\_and\_utility\_damage} & 1617 & 0,802 & 0,810 & 0,810 \\
-        \texttt{injured\_or\_dead\_people} & 1447 & 0,892 & 0,929 & 0,928 \\
-        \texttt{missing\_or\_found\_people} & 72 & 0,670 & 0,768 & 0,769 \\
-        \texttt{not\_humanitarian} & 1245 & 0,573 & 0,585 & 0,603 \\
-        \texttt{other\_relevant\_information} & 2407 & 0,522 & 0,529 & 0,518 \\
-        \texttt{requests\_or\_urgent\_needs} & 521 & 0,537 & 0,601 & 0,588 \\
-        \texttt{rescue\_volunteering\_or\_donation\_effort} & 4219 & 0,821 & 0,871 & 0,873 \\
-        \texttt{sympathy\_and\_support} & 1772 & 0,792 & 0,831 & 0,825 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\textbf{Onde o \textit{transformer} ajuda.} Em relação ao TF-IDF, o maior ganho do ajuste fino padrão está em \texttt{missing\_or\_found\_people} (+0,098), seguido de \texttt{requests\_or\_urgent\_needs} (+0,064) e de \texttt{rescue\_volunteering\_or\_donation\_effort} (+0,050). São classes cuja identificação depende de expressões que variam na forma, o que um modelo com representações contextuais tende a captar melhor do que contagens de palavras. Essa explicação é uma hipótese: não testamos o que o modelo usa para decidir. O resultado de \texttt{missing\_or\_found\_people} deve ser lido com cautela, pois a classe tem apenas 72 exemplos no teste, e poucos acertos a mais ou a menos movem o F1 de forma sensível.
-
-\textbf{Onde não ajuda.} \texttt{other\_relevant\_information} (+0,007) e \texttt{not\_humanitarian} (+0,012) mal mudam, e são as de menor F1 do conjunto (em torno de 0,53 a 0,59). São também categorias de definição ampla: reúnem o que não cabe nas demais classes ou não é relevante para a ação humanitária. Provavelmente a ambiguidade dos rótulos limita o desempenho de qualquer modelo nessas classes, mas isso não foi medido aqui; seria necessário um estudo de concordância entre anotadores ou a análise de erros caso a caso.
-
-\textbf{Efeito do TAPT por classe.} Em relação ao padrão, as diferenças por classe ficam entre $-0{,}013$ e $+0{,}018$ (maior alta em \texttt{not\_humanitarian}, maior queda em \texttt{requests\_or\_urgent\_needs}), e pequenas em todas as outras. Como a média inclui a execução interrompida cedo, não atribuímos essas variações ao pré-treino.
-
+A Figura~\ref{fig:f1classe} traz o F1 de cada classe (média das sementes para os \textit{transformers}). \textbf{Onde o \textit{transformer} ajuda.} Em relação ao TF-IDF, o maior ganho do ajuste fino padrão está em \texttt{missing\_or\_found\_people} (+0,098), seguido de \texttt{requests\_or\_urgent\_needs} (+0,064) e \texttt{rescue\_volunteering\_or\_donation\_effort} (+0,050); a hipótese é que essas classes dependem de expressões que variam na forma e são mais bem captadas por representações contextuais, mas não testamos o que o modelo usa para decidir. O resultado de \texttt{missing\_or\_found\_people} exige cautela, pois a classe tem só 72 exemplos de teste. \textbf{Onde não ajuda.} \texttt{other\_relevant\_information} (+0,007) e \texttt{not\_humanitarian} (+0,012) mal mudam e têm os menores F1 (0,53 a 0,59); são categorias de definição ampla, e provavelmente a ambiguidade dos rótulos limita qualquer modelo ali, o que não medimos. Entre TAPT e padrão, as diferenças por classe ficam entre $-0{,}013$ e $+0{,}018$, e como a média inclui a execução interrompida cedo, não as atribuímos ao pré-treino.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\columnwidth]{assets/matriz_confusao_padrao.png}
+\includegraphics[width=0.85\columnwidth]{assets/f1_por_classe.png}
+\caption{F1 por classe no teste, com o número de exemplos de teste entre parênteses (médias de três sementes nos \textit{transformers}; TF-IDF com uma execução).}
+\label{fig:f1classe}
+\end{figure}
+
+\textbf{Principais confusões.} A matriz de confusão do padrão (Figura~\ref{fig:confusao}) mostra revocação alta para \texttt{injured\_or\_dead\_people} (0,93), \texttt{displaced\_people\_and\_evacuations} e \texttt{rescue\_volunteering\_or\_donation\_effort} (0,90 cada) e baixa para \texttt{other\_relevant\_information} (0,48), \texttt{not\_humanitarian} (0,59) e \texttt{requests\_or\_urgent\_needs} (0,60). Os maiores erros são \texttt{not\_humanitarian} previsto como \texttt{other\_relevant\_information} (24,1\% de 1.245), \texttt{requests\_or\_urgent\_needs} como \texttt{rescue\_volunteering\_or\_donation\_effort} (20,9\% de 521) e \texttt{caution\_and\_advice} como \texttt{other\_relevant\_information} (16,7\% de 1.070). No sentido inverso, 14,7\% de \texttt{other\_relevant\_information} vão para \texttt{not\_humanitarian}, 13,4\% para \texttt{rescue\_volunteering\_or\_donation\_effort} e 9,8\% para \texttt{caution\_and\_advice}. Seis dos oito maiores erros envolvem \texttt{other\_relevant\_information}, uma classe-sumidouro que reúne o que não cabe nas demais.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\columnwidth]{assets/matriz_confusao_padrao.png}
 \caption{Matriz de confusão do ajuste fino padrão no teste (média das três sementes, normalizada pela classe real; a diagonal é a revocação).}
 \label{fig:confusao}
 \end{figure}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\columnwidth]{assets/f1_por_classe.png}
-\caption{F1 por classe no teste, com o número de exemplos de teste de cada classe entre parênteses. Os valores dos \textit{transformers} são médias de três sementes (mesmos números da Tabela~\ref{tbl:por-classe}). O ganho sobre o TF-IDF é maior em \texttt{missing\_or\_found\_people} e \texttt{requests\_or\_urgent\_needs} e quase nulo em \texttt{other\_relevant\_information}.}
-\label{fig:f1classe}
-\end{figure}
+\textbf{Leitura de exemplos.} Examinamos 24 tweets de teste, sorteados entre os que as três sementes erram do mesmo modo nos seis pares mais frequentes (descritos, e não reproduzidos, com menções anonimizadas); a amostra ilustra, não estima frequências. Três padrões aparecem. (i) \textit{Pedidos que também são ofertas de ajuda}: tweets de \texttt{requests\_or\_urgent\_needs} pedem doações e, na mesma frase, descrevem uma campanha de socorro em andamento; a previsão \texttt{rescue\_volunteering\_or\_donation\_effort} é defensável, o que sugere um problema multirrótulo. (ii) \textit{Conselhos em forma de notícia}: tweets de \texttt{caution\_and\_advice} trazem uma orientação (como enviar a notificação de sinistro ao seguro) ou o preparo de um hospital para um furacão, em tom de notícia, e o modelo os trata como informação geral. (iii) \textit{Fronteira entre irrelevante e relevante}: entre \texttt{not\_humanitarian} previstos como \texttt{other\_relevant\_information} há opiniões sobre política de auxílio e um apelo para acolher pessoas ou animais antes de um furacão; no sentido contrário aparece um tweet com ``tsunami'' em sentido figurado, rótulo discutível, e dicas de segurança em tornado rotuladas como \texttt{other\_relevant\_information} cuja previsão \texttt{caution\_and\_advice} parece mais adequada.
 
-\textbf{Principais confusões.} A Figura~\ref{fig:confusao} mostra a matriz de confusão do ajuste fino padrão. A diagonal indica que a revocação é alta para \texttt{injured\_or\_dead\_people} (0,93), \texttt{displaced\_people\_and\_evacuations} e \texttt{rescue\_volunteering\_or\_donation\_effort} (0,90 cada) e baixa para \texttt{other\_relevant\_information} (0,48), \texttt{not\_humanitarian} (0,59) e \texttt{requests\_or\_urgent\_needs} (0,60). A matriz mostra que os erros se concentram em poucos pares de classes. Os três maiores são \texttt{not\_humanitarian} previsto como \texttt{other\_relevant\_information} (24,1\% dos 1.245 exemplos reais), \texttt{requests\_or\_urgent\_needs} previsto como \texttt{rescue\_volunteering\_or\_donation\_effort} (20,9\% de 521) e \texttt{caution\_and\_advice} previsto como \texttt{other\_relevant\_information} (16,7\% de 1.070). Em sentido inverso, 14,7\% dos exemplos de \texttt{other\_relevant\_information} são previstos como \texttt{not\_humanitarian}, 13,4\% como \texttt{rescue\_volunteering\_or\_donation\_effort} e 9,8\% como \texttt{caution\_and\_advice}. Dos oito maiores erros, seis envolvem \texttt{other\_relevant\_information}, que funciona como uma classe-sumidouro: reúne o que não cabe nas demais.
-
-\textbf{Leitura de exemplos.} Para entender esses pares, examinamos 24 tweets de teste, sorteados entre os que as três sementes erram do mesmo modo nos seis pares mais frequentes (os textos são descritos, e não reproduzidos, e as menções foram anonimizadas). A amostra é pequena e serve para ilustrar, não para estimar frequências. Três padrões aparecem. (i) \textit{Pedidos que também são ofertas de ajuda}: vários tweets rotulados como \texttt{requests\_or\_urgent\_needs} pedem doações ou apoio e, na mesma frase, descrevem uma ação de socorro em andamento, como uma campanha de arrecadação de suprimentos; a previsão de \texttt{rescue\_volunteering\_or\_donation\_effort} é defensável, o que sugere que o problema é de natureza multirrótulo e não se resolve com um rótulo único. (ii) \textit{Conselhos em forma de notícia}: tweets rotulados como \texttt{caution\_and\_advice} trazem uma orientação (por exemplo, enviar a notificação de sinistro ao seguro) ou o preparo de um hospital para um furacão, em tom de notícia, e o modelo os trata como informação geral. (iii) \textit{Fronteira entre irrelevante e relevante}: entre os rotulados como \texttt{not\_humanitarian} e previstos como \texttt{other\_relevant\_information}, há opiniões sobre política de auxílio e um apelo para acolher pessoas ou animais antes de um furacão, e entre os rotulados como \texttt{other\_relevant\_information} e previstos como \texttt{not\_humanitarian} aparece um tweet que usa a palavra ``tsunami'' em sentido figurado, o que parece um rótulo discutível. Também há o inverso, tweets com dicas de segurança em tornado rotulados como \texttt{other\_relevant\_information} e previstos como \texttt{caution\_and\_advice}, em que a previsão parece mais adequada que o rótulo.
-
-\textbf{O que isso sustenta.} Provavelmente parte do teto de desempenho nas classes amplas vem da ambiguidade das fronteiras entre elas, e não só de limitação do modelo. Esta é uma hipótese apoiada por exemplos, e não está medida: verificá-la exigiria reanotar uma amostra com mais de um anotador e calcular a concordância. Para o atendimento de emergências, a leitura prática é que o modelo erra sobretudo entre categorias vizinhas de informação, e não entre categorias de natureza muito diferente, mas não avaliamos o custo desses erros.
+\textbf{O que isso sustenta.} Provavelmente parte do teto nas classes amplas vem da ambiguidade das fronteiras, e não só do modelo; é uma hipótese apoiada por exemplos, e verificá-la exigiria reanotar uma amostra com mais de um anotador. Para o atendimento de emergências, a leitura prática é que o modelo erra sobretudo entre categorias vizinhas de informação, mas não avaliamos o custo desses erros.
