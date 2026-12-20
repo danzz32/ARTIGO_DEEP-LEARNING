@@ -62,7 +62,7 @@ Usamos o HumAID \cite{alam2021humaid} na versão do Hugging Face (\texttt{Firoj/
 \todo{Acrescentar a coluna de treino (contagem e \%) a partir da saída do notebook 01; no momento só se conhecem 27,8\% (maior classe) e 0,5\% (menor).}
 
 \subsection{Pré-processamento e representação}\label{subsec:3.3}
-O texto não passa por regras de limpeza próprias, para que a comparação não dependa delas \todo{confirmar no notebook 01: o TF-IDF padrão converte para minúsculas}. Para o \textit{transformer}, o texto é segmentado pelo \textit{tokenizer} do próprio modelo (WordPiece, sem distinção de maiúsculas) e truncado a 128 tokens. Como a média é de 22 palavras por tweet e o máximo, 96, esperamos pouco truncamento. \todo{Medir a fração de tweets truncados.}
+O texto não passa por regras de limpeza próprias, para que a comparação não dependa delas; o único tratamento é o do \textit{tokenizer} de cada modelo, e o TF-IDF usa a configuração padrão do \textit{scikit-learn}, que converte o texto para minúsculas. Para o \textit{transformer}, o texto é segmentado pelo \textit{tokenizer} do próprio modelo (WordPiece, sem distinção de maiúsculas) e truncado a 128 tokens. Como a média é de 22 palavras por tweet e o máximo, 96, esperamos pouco truncamento. \todo{Medir a fração de tweets truncados.}
 
 \subsection{Baseline clássico}\label{subsec:3.4}
 TF-IDF com unigramas e bigramas (\texttt{min\_df}=2, \texttt{sublinear\_tf}) e regressão logística com pesos balanceados por classe. O baseline serve de piso de comparação e responde se o custo de um \textit{transformer} se justifica.
