@@ -1,0 +1,11 @@
+,caution_and_advice,displaced_people_and_evacuations,infrastructure_and_utility_damage,injured_or_dead_people,missing_or_found_people,not_humanitarian,other_relevant_information,requests_or_urgent_needs,rescue_volunteering_or_donation_effort,sympathy_and_support
+caution_and_advice,0.713,0.02,0.05,0.004,0.0,0.01,0.167,0.005,0.019,0.012
+displaced_people_and_evacuations,0.013,0.901,0.01,0.007,0.0,0.006,0.017,0.008,0.033,0.005
+infrastructure_and_utility_damage,0.025,0.004,0.837,0.009,0.0,0.028,0.068,0.002,0.009,0.018
+injured_or_dead_people,0.002,0.001,0.012,0.934,0.007,0.018,0.008,0.001,0.007,0.01
+missing_or_found_people,0.0,0.0,0.019,0.06,0.819,0.0,0.046,0.0,0.028,0.028
+not_humanitarian,0.021,0.005,0.044,0.021,0.002,0.585,0.241,0.013,0.039,0.028
+other_relevant_information,0.098,0.008,0.075,0.011,0.0,0.147,0.478,0.013,0.134,0.033
+requests_or_urgent_needs,0.029,0.006,0.013,0.009,0.004,0.037,0.043,0.601,0.209,0.048
+rescue_volunteering_or_donation_effort,0.005,0.008,0.006,0.002,0.002,0.007,0.029,0.021,0.898,0.023
+sympathy_and_support,0.008,0.002,0.012,0.009,0.0,0.015,0.018,0.032,0.074,0.83

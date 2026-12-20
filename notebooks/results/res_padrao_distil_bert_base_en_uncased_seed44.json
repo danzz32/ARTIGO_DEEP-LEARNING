@@ -1,0 +1,1 @@
+{"mode": "padrao", "preset": "distil_bert_base_en_uncased", "seed": 44, "seq_len": 128, "batch": 32, "epochs": 3, "lr": 3e-05, "train_min": 30.84, "f1_macro_validation": 0.744784726599607, "f1_weighted_validation": 0.7617521236010777, "f1_macro_test": 0.7509585567869416, "f1_weighted_test": 0.7676067259065141}

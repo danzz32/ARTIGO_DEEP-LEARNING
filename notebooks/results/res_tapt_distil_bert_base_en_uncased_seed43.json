@@ -1,0 +1,1 @@
+{"mode": "tapt", "preset": "distil_bert_base_en_uncased", "seed": 43, "seq_len": 128, "batch": 32, "epochs": 3, "lr": 3e-05, "train_min": 30.84, "f1_macro_validation": 0.7472461879335474, "f1_weighted_validation": 0.7656684633445706, "f1_macro_test": 0.7561870202697737, "f1_weighted_test": 0.7702812490566956}
