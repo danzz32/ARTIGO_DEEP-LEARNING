@@ -35,34 +35,33 @@ A Figura~\ref{fig:pipeline} resume o fluxo.
 \end{figure}
 
 \subsection{Conjunto de dados}\label{subsec:3.2}
-Usamos o HumAID \cite{alam2021humaid} na versão do Hugging Face (\texttt{Firoj/HumAID}), lida diretamente dos arquivos \textit{parquet}. A escolha se deve ao rótulo por consenso de anotadores humanos, aos \textit{splits} fixos (os autores reportam divisão 70/10/20 por evento) e à remoção de quase-duplicatas feita pelos próprios autores. A versão contém 53.531 tweets de treino, 7.793 de validação e 15.160 de teste, com os campos \texttt{tweet\_text} e \texttt{class\_label}, em 10 classes. O esquema de anotação do artigo original tem 11 categorias, incluindo \textit{Don't know or can't judge}, mas os experimentos combinados dos autores usam 10 classes, após a remoção de classes de baixa prevalência e de duplicatas (76.466 tweets); a classe omitida não aparece nos dados do Hugging Face, e a soma dos três \textit{splits} (76.484 tweets) difere em 18 exemplos do valor do artigo, diferença que não investigamos. O desbalanceamento é forte: a maior classe tem 27,8\% do treino e a menor, 0,5\% (72 exemplos de teste, Tabela~\ref{tbl:classes}), o que torna o F1 dessa classe ruidoso. Os tweets têm em média 22 palavras (máximo de 96), e 14,2\% do treino são retweets. Apenas 4 dos 7.793 tweets de validação e nenhum dos 15.160 de teste são idênticos a algum tweet de treino. Os metadados de licença do repositório são inconsistentes (cc-by-nc-sa-4.0 e cc-by-nc-4.0); o uso aqui é acadêmico e não comercial. O conjunto foi acessado em 16 de dezembro de 2026.
+Usamos o HumAID \cite{alam2021humaid} na versão do Hugging Face (\texttt{Firoj/HumAID}), lida diretamente dos arquivos \textit{parquet}. A escolha se deve ao rótulo por consenso de anotadores humanos, aos \textit{splits} fixos (os autores reportam divisão 70/10/20 por evento) e à remoção de quase-duplicatas feita pelos próprios autores. A versão contém 53.531 tweets de treino, 7.793 de validação e 15.160 de teste, com os campos \texttt{tweet\_text} e \texttt{class\_label}, em 10 classes. O esquema de anotação do artigo original tem 11 categorias, incluindo \textit{Don't know or can't judge}, mas os experimentos combinados dos autores usam 10 classes, após a remoção de classes de baixa prevalência e de duplicatas (76.466 tweets); a classe omitida não aparece nos dados do Hugging Face, e a soma dos três \textit{splits} (76.484 tweets) difere em 18 exemplos do valor do artigo, diferença que não investigamos. O desbalanceamento é forte: a maior classe tem 27,8\% do treino e a menor, 0,5\% (250 exemplos de treino e 72 de teste, Tabela~\ref{tbl:classes}), o que torna o F1 dessa classe ruidoso. Os tweets têm em média 22 palavras (máximo de 96), e 14,2\% do treino são retweets. Apenas 4 dos 7.793 tweets de validação e nenhum dos 15.160 de teste são idênticos a algum tweet de treino. Os metadados de licença do repositório são inconsistentes (cc-by-nc-sa-4.0 e cc-by-nc-4.0); o uso aqui é acadêmico e não comercial. O conjunto foi acessado em 16 de dezembro de 2026.
 
 \begin{table}[ht]
     \centering
-    \caption{Suporte de cada classe no conjunto de teste (15.160 tweets).}
+    \caption{Número de tweets e proporção de cada classe no treino (53.531) e no teste (15.160).}
     \label{tbl:classes}
     \small
-    \begin{tabular}{lr}
+    \begin{tabular}{lrrr}
         \toprule
-        Classe & Teste \\
+        Classe & Treino & \% treino & Teste \\
         \midrule
-        \texttt{rescue\_volunteering\_or\_donation\_effort} & 4.219 \\
-        \texttt{other\_relevant\_information} & 2.407 \\
-        \texttt{sympathy\_and\_support} & 1.772 \\
-        \texttt{infrastructure\_and\_utility\_damage} & 1.617 \\
-        \texttt{injured\_or\_dead\_people} & 1.447 \\
-        \texttt{not\_humanitarian} & 1.245 \\
-        \texttt{caution\_and\_advice} & 1.070 \\
-        \texttt{displaced\_people\_and\_evacuations} & 790 \\
-        \texttt{requests\_or\_urgent\_needs} & 521 \\
-        \texttt{missing\_or\_found\_people} & 72 \\
+        \texttt{rescue\_volunteering\_or\_donation\_effort} & 14.891 & 27,8 & 4.219 \\
+        \texttt{other\_relevant\_information} & 8.501 & 15,9 & 2.407 \\
+        \texttt{sympathy\_and\_support} & 6.250 & 11,7 & 1.772 \\
+        \texttt{infrastructure\_and\_utility\_damage} & 5.715 & 10,7 & 1.617 \\
+        \texttt{injured\_or\_dead\_people} & 5.110 & 9,5 & 1.447 \\
+        \texttt{not\_humanitarian} & 4.407 & 8,2 & 1.245 \\
+        \texttt{caution\_and\_advice} & 3.774 & 7,1 & 1.070 \\
+        \texttt{displaced\_people\_and\_evacuations} & 2.800 & 5,2 & 790 \\
+        \texttt{requests\_or\_urgent\_needs} & 1.833 & 3,4 & 521 \\
+        \texttt{missing\_or\_found\_people} & 250 & 0,5 & 72 \\
         \bottomrule
     \end{tabular}
 \end{table}
-\todo{Acrescentar a coluna de treino (contagem e \%) a partir da saída do notebook 01; no momento só se conhecem 27,8\% (maior classe) e 0,5\% (menor).}
 
 \subsection{Pré-processamento e representação}\label{subsec:3.3}
-O texto não passa por regras de limpeza próprias, para que a comparação não dependa delas; o único tratamento é o do \textit{tokenizer} de cada modelo, e o TF-IDF usa a configuração padrão do \textit{scikit-learn}, que converte o texto para minúsculas. Para o \textit{transformer}, o texto é segmentado pelo \textit{tokenizer} do próprio modelo (WordPiece, sem distinção de maiúsculas) e truncado a 128 tokens. Como a média é de 22 palavras por tweet e o máximo, 96, esperamos pouco truncamento. \todo{Medir a fração de tweets truncados.}
+O texto não passa por regras de limpeza próprias, para que a comparação não dependa delas; o único tratamento é o do \textit{tokenizer} de cada modelo, e o TF-IDF usa a configuração padrão do \textit{scikit-learn}, que converte o texto para minúsculas. Para o \textit{transformer}, o texto é segmentado pelo \textit{tokenizer} do próprio modelo (WordPiece, sem distinção de maiúsculas) e truncado a 128 tokens. Como a média é de 22 palavras por tweet (mediana 19) e o máximo, 96, esperamos pouco truncamento; não medimos a fração exata em tokens.
 
 \subsection{Baseline clássico}\label{subsec:3.4}
 TF-IDF com unigramas e bigramas (\texttt{min\_df}=2, \texttt{sublinear\_tf}) e regressão logística com pesos balanceados por classe. O baseline serve de piso de comparação e responde se o custo de um \textit{transformer} se justifica.
